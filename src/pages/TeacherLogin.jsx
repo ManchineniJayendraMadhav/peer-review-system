@@ -55,7 +55,7 @@ export default function TeacherLogin() {
   backgroundColor: "#f9f9f9"
 }}>
 <strong>Sample Credentials</strong>
-<p>Email: teacher@example.com</p>
+<p>Email: teacher</p>
 <p>Password: teacher123</p>
 </div>
 

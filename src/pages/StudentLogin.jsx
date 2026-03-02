@@ -56,7 +56,7 @@ export default function StudentLogin() {
   backgroundColor: "#f9f9f9"
 }}>
   <strong>Sample Credentials</strong>
-  <p>Email: student@example.com</p>
+  <p>Email: student</p>
   <p>Password: student123</p>
 </div>
 
