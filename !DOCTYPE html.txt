@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Peer Review & Collaboration Platform</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f4f6f9;
+        }
+
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        nav button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            cursor: pointer;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.1);
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 8px;
+            margin: 8px 0;
+        }
+
+        button {
+            padding: 8px 15px;
+            background: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .center {
+            text-align: center;
+            margin-top: 100px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+    <h2>Peer Review Platform</h2>
+    <nav>
+        <button onclick="logout()">Logout</button>
+    </nav>
+</header>
+
+<!-- HOME PAGE -->
+<div id="home" class="container center">
+    <h1>Welcome to Peer Review & Collaboration Platform</h1>
+    <p>Work Together. Review. Improve.</p>
+    <button onclick="showLogin()">Login</button>
+</div>
+
+<!-- LOGIN PAGE -->
+<div id="login" class="container hidden">
+    <h2>Login</h2>
+    <input type="text" id="username" placeholder="Enter Name">
+    <select id="role">
+        <option value="student">Student</option>
+        <option value="teacher">Teacher</option>
+    </select>
+    <button onclick="login()">Login</button>
+</div>
+
+<!-- STUDENT DASHBOARD -->
+<div id="studentDashboard" class="container hidden">
+    <h2>Student Dashboard</h2>
+
+    <div class="card">
+        <h3>Submit Assignment</h3>
+        <textarea id="submissionText" placeholder="Write your submission..."></textarea>
+        <button onclick="submitAssignment()">Submit</button>
+    </div>
+
+    <div class="card">
+        <h3>Peer Submissions</h3>
+        <div id="peerSubmissions"></div>
+    </div>
+</div>
+
+<!-- TEACHER DASHBOARD -->
+<div id="teacherDashboard" class="container hidden">
+    <h2>Teacher Dashboard</h2>
+
+    <div class="card">
+        <h3>Create Assignment</h3>
+        <input type="text" id="assignmentTitle" placeholder="Assignment Title">
+        <textarea id="assignmentDesc" placeholder="Assignment Description"></textarea>
+        <button onclick="createAssignment()">Create</button>
+    </div>
+
+    <div class="card">
+        <h3>Student Submissions</h3>
+        <div id="allSubmissions"></div>
+    </div>
+</div>
+
+<script>
+    let currentUser = "";
+    let currentRole = "";
+    let assignments = [];
+    let submissions = [];
+
+    function showLogin() {
+        document.getElementById("home").classList.add("hidden");
+        document.getElementById("login").classList.remove("hidden");
+    }
+
+    function login() {
+        currentUser = document.getElementById("username").value;
+        currentRole = document.getElementById("role").value;
+
+        if (!currentUser) {
+            alert("Enter your name");
+            return;
+        }
+
+        document.getElementById("login").classList.add("hidden");
+
+        if (currentRole === "student") {
+            document.getElementById("studentDashboard").classList.remove("hidden");
+            displayPeerSubmissions();
+        } else {
+            document.getElementById("teacherDashboard").classList.remove("hidden");
+            displayAllSubmissions();
+        }
+    }
+
+    function logout() {
+        location.reload();
+    }
+
+    function createAssignment() {
+        let title = document.getElementById("assignmentTitle").value;
+        let desc = document.getElementById("assignmentDesc").value;
+
+        if (!title) {
+            alert("Enter assignment title");
+            return;
+        }
+
+        assignments.push({ title, desc });
+        alert("Assignment Created!");
+        document.getElementById("assignmentTitle").value = "";
+        document.getElementById("assignmentDesc").value = "";
+    }
+
+    function submitAssignment() {
+        let text = document.getElementById("submissionText").value;
+
+        if (!text) {
+            alert("Write something!");
+            return;
+        }
+
+        submissions.push({
+            student: currentUser,
+            content: text,
+            feedback: ""
+        });
+
+        alert("Submission Successful!");
+        document.getElementById("submissionText").value = "";
+        displayPeerSubmissions();
+    }
+
+    function displayPeerSubmissions() {
+        let container = document.getElementById("peerSubmissions");
+        container.innerHTML = "";
+
+        submissions.forEach((sub, index) => {
+            if (sub.student !== currentUser) {
+                container.innerHTML += `
+                    <div class="card">
+                        <p><strong>${sub.student}</strong>: ${sub.content}</p>
+                        <textarea id="feedback${index}" placeholder="Write feedback..."></textarea>
+                        <button onclick="giveFeedback(${index})">Submit Feedback</button>
+                    </div>
+                `;
+            }
+        });
+    }
+
+    function giveFeedback(index) {
+        let feedback = document.getElementById("feedback" + index).value;
+        submissions[index].feedback = feedback;
+        alert("Feedback Submitted!");
+    }
+
+    function displayAllSubmissions() {
+        let container = document.getElementById("allSubmissions");
+        container.innerHTML = "";
+
+        submissions.forEach(sub => {
+            container.innerHTML += `
+                <div class="card">
+                    <p><strong>${sub.student}</strong>: ${sub.content}</p>
+                    <p><strong>Feedback:</strong> ${sub.feedback || "No feedback yet"}</p>
+                </div>
+            `;
+        });
+    }
+</script>
+
+</body>
+</html>
